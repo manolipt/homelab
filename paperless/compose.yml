@@ -59,32 +59,6 @@ services:
       PAPERLESS_TIKA_ENDPOINT: http://tika:9998
       PAPERLESS_URL: "https://paperless.${DOMAIN}"
       PAPERLESS_TRUSTED_PROXIES: 172.16.0.0/12
-      PAPERLESS_APPS: "allauth.socialaccount.providers.openid_connect"
-      PAPERLESS_SOCIALACCOUNT_PROVIDERS: >
-        {
-          "openid_connect": {
-            "OAUTH_PKCE_ENABLED": true,
-            "APPS": [
-              {
-                "provider_id": "authentik",
-                "name": "authentik",
-                "client_id": "${AUTHENTIK_CLIENT_ID}",
-                "secret": "${AUTHENTIK_CLIENT_SECRET}",
-                "settings": {
-                  "server_url": "https://auth.${DOMAIN}/application/o/paperless/.well-known/openid-configuration",
-                  "fetch_userinfo": true
-                }
-              }
-            ],
-            "SCOPE": ["openid", "profile", "email"]
-          }
-        }
-      PAPERLESS_LOGOUT_REDIRECT_URL: "https://auth.${DOMAIN}/application/o/paperless/end-session/"
-      PAPERLESS_SOCIAL_AUTO_SIGNUP: true
-      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: true
-      # Enable these ONLY after validating SSO and setting an authentik user as a paperless admin + superuser. Otherwise, you might lock yourself out of paperless.
-      PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
-      PAPERLESS_REDIRECT_LOGIN_TO_SSO: "true"
       PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
       PAPERLESS_TIME_ZONE: ${PAPERLESS_TIME_ZONE}
       PAPERLESS_OCR_LANGUAGE: ${PAPERLESS_OCR_LANGUAGE}
