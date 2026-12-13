@@ -5,7 +5,7 @@ services:
     user: ${UID}:${GID} # should be owner of volumes
     restart: unless-stopped
     volumes:
-      - "${SVC_STORAGE_DIR}:/data"
+      - "${STORAGE_DIR}:/data"
       - "${MUSIC_DIR}:/music:ro"
       - "./navidrome.toml:/navidrome.toml:ro"
     environment:

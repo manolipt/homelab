@@ -17,7 +17,7 @@ http:
     traefik-auth:
       basicAuth:
         users:
-          - '{{ env "SVC_DASHBOARD_HASH" }}'
+          - '{{ env "DASHBOARD_HASH" }}'
     
     public-chain:
       chain:

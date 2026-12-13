@@ -9,7 +9,7 @@ services:
       - --web.external-url=http://prometheus.internal
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ${SVC_PROMETHEUS_DIR}:/prometheus
+      - ${PROMETHEUS_DIR}:/prometheus
     networks:
       - traefik
       - backend
@@ -71,7 +71,7 @@ services:
       - backend
       - traefik
     volumes:
-      - ${SVC_GRAFANA_DIR}:/var/lib/grafana
+      - ${GRAFANA_DIR}:/var/lib/grafana
     labels:
       - traefik.enable=true
       - traefik.http.services.grafana.loadBalancer.server.port=3000

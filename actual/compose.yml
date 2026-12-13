@@ -7,7 +7,7 @@ services:
     volumes:
       # Change './actual-data' below to the path to the folder you want Actual to store its data in on your server.
       # '/data' is the path Actual will look for its files in by default, so leave that as-is.
-      - ${SVC_STORAGE_DIR}:/data
+      - ${DATA_DIR}:/data
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.actual-server.rule=Host(`actual.${DOMAIN}`)"

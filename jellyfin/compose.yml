@@ -9,10 +9,10 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     volumes:
-      - ${SVC_CONFIG_DIR}:/config
-      - ${SVC_CACHE_DIR}:/cache
+      - ${CONFIG_DIR}:/config
+      - ${CACHE_DIR}:/cache
       - type: bind
-        source: ${SVC_MEDIA_STORAGE}
+        source: ${MEDIA_STORAGE}
         target: /media
         read_only: true
     labels:

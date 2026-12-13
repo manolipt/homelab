@@ -3,10 +3,10 @@ services:
     image: ghcr.io/advplyr/audiobookshelf:latest
     restart: unless-stopped
     volumes:
-      - ${SVC_AUDIOBOOKS_DIR}:/audiobooks
-      - ${SVC_PODCASTS_DIR}:/podcasts
-      - ${SVC_CONFIG_DIR}:/config
-      - ${SVC_METADATA_DIR}:/metadata
+      - ${AUDIOBOOKS_DIR}:/audiobooks
+      - ${PODCASTS_DIR}:/podcasts
+      - ${CONFIG_DIR}:/config
+      - ${METADATA_DIR}:/metadata
     environment:
       TZ: ${TZ}
     networks:
