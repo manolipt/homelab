@@ -1,5 +1,7 @@
 services:
   op-connect-api:
+    container_name: op-connect-api
+    hostname: op-connect-api
     image: 1password/connect-api:latest
     networks:
       - op-connect
@@ -9,6 +11,7 @@ services:
       - op_data:/home/opuser/.op/data
 
   op-connect-sync:
+    container_name: op-connect-sync
     image: 1password/connect-sync:latest
     networks:
       - op-backend
@@ -17,6 +20,7 @@ services:
       - op_data:/home/opuser/.op/data
   
   doco-cd:
+    container_name: doco-cd
     # Pin by tag + digest and let Renovate open the bump PR.
     # A moving tag like "latest" turns every restart into an unreviewed upgrade.
     image: ghcr.io/kimdre/doco-cd:0.125.1@sha256:38198abbda1b55da7a7f37a7924b2ccdcc0583bd24466b7c2103ef6cd2ffc828
