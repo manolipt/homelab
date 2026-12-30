@@ -1,6 +1,6 @@
 # VPS (domain-proxy) setup and monitoring
 
-The VPS passes ports 80 and 443 through to Traefik on the homelab (`manoli-nas`, `100.78.21.44`), sending each visitor's address by PROXY protocol. It also runs fail2ban and Uptime Kuma. The stack is in `domain-proxy/compose.yaml`.
+The VPS passes ports 80 and 443 through to Traefik on the homelab (`manoli-nas`, `100.78.21.44`), sending each visitor's address by PROXY protocol. It also runs fail2ban and Uptime Kuma. The stack is in `compose/domain-proxy/compose.yaml`.
 
 First set up SSH access and the Docker context: see "Give doco-cd access to the VPS" in the [README](../README.md).
 
@@ -15,7 +15,7 @@ First set up SSH access and the Docker context: see "Give doco-cd access to the 
    sudo ufw allow 443/tcp
    ```
 
-4. Push to `main`. After a change to `traefik/traefik.yml`, run `docker restart traefik` on the homelab.
+4. Push to `main`. After a change to `compose/traefik/traefik.yml`, run `docker restart traefik` on the homelab.
 
 ## Test before changing DNS
 

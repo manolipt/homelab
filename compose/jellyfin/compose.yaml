@@ -1,4 +1,4 @@
-# Jellyfin, public at jellyfin.<DOMAIN> through the VPS
+# Jellyfin, public at media.<DOMAIN> through the VPS
 services:
   jellyfin:
     image: jellyfin/jellyfin:12.4

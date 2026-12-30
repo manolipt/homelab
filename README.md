@@ -90,7 +90,7 @@ sudo ssh -T \
   deploy@domain-proxy docker info
 ```
 
-Mount the key and context into the `doco-cd` service in `doco-cd/compose.yaml`:
+Mount the key and context into the `doco-cd` service in `compose/doco-cd/compose.yaml`:
 
 ```yaml
     volumes:
