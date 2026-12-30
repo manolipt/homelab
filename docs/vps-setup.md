@@ -37,7 +37,7 @@ curl -sI --resolve traefik.<DOMAIN>:443:<VPS_PUBLIC_IP> https://traefik.<DOMAIN>
 | `A` | `@` | VPS public IP |
 | `CNAME` | `*` | root domain |
 
-Add the `traefik` record first. Every tailnet-only service needs its own `A` record to the homelab, or its traffic arrives from a public address and gets a `403`. Any router without `tailscale-only` (directly or through `infra-chain`) is public.
+Tailnet devices are normally directed to the homelab by [private DNS](dns.md) instead. Add the `traefik` record first. Every tailnet-only service needs its own `A` record to the homelab, or its traffic arrives from a public address and gets a `403`. Any router without `tailscale-only` (directly or through `infra-chain`) is public.
 
 ## Check the services
 

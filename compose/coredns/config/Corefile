@@ -1,0 +1,20 @@
+# Split DNS for tailnet devices: the domain and everything under it resolve to
+# the homelab, so traffic goes over Tailscale instead of through the VPS.
+{$DOMAIN}:53 {
+    bind {$LISTEN_IP}
+    errors
+
+    template IN A {
+        answer "{{ .Name }} 60 IN A 100.78.21.44"
+    }
+    # Empty answers, so clients can't pick up a public address another way
+    template IN AAAA {
+        rcode NOERROR
+    }
+    template IN HTTPS {
+        rcode NOERROR
+    }
+
+    # Other record types (MX, TXT, ...) come from public DNS
+    forward . 1.1.1.1 1.0.0.1
+}

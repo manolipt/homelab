@@ -31,3 +31,11 @@ working_dir: compose/jellyfin
 compose_files: [compose.yaml]
 external_secrets:
   DOMAIN: "op://Homelab/Domain/value"
+
+---
+
+name: coredns
+working_dir: compose/coredns
+compose_files: [compose.yaml]
+external_secrets:
+  DOMAIN: "op://Homelab/Domain/value"

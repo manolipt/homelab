@@ -110,3 +110,4 @@ To deploy a stack to the VPS, add `context: domain-proxy` to its entry in `.doco
 
 - [VPS setup and monitoring](docs/vps-setup.md)
 - [Jellyfin](docs/jellyfin.md)
+- [Private DNS](docs/dns.md)
