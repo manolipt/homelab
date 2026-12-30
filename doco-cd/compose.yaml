@@ -48,6 +48,9 @@ services:
       SECRET_PROVIDER_CONNECT_HOST: http://op-connect-api:8080
       SECRET_PROVIDER_CONNECT_TOKEN_FILE: /run/secrets/op_connect_token
 
+    secrets:
+      - op_connect_token
+
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - data:/data

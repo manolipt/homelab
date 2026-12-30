@@ -11,3 +11,7 @@ timeout: 120
 name: my-app
 working_dir: app
 compose_files: [compose.yaml]
+# Temporary: verifies the 1Password Connect provider. Use a dummy value only,
+# since the app prints it to its logs.
+external_secrets:
+  TEST_SECRET: "op://Homelab/Domain/value"

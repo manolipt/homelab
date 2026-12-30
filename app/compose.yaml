@@ -2,5 +2,9 @@ services:
   app:
     image: nginx:1.29-alpine
     restart: unless-stopped
+    # Temporary: print the test secret to the logs, then start nginx as usual.
+    environment:
+      TEST_SECRET: ${TEST_SECRET:?TEST_SECRET was not resolved}
+    command: ["/bin/sh", "-c", "echo \"TEST_SECRET=$$TEST_SECRET\"; exec nginx -g 'daemon off;'"]
     ports:
       - "8080:80"
