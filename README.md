@@ -105,3 +105,7 @@ docker exec doco-cd ssh -T deploy@domain-proxy docker system dial-stdio </dev/nu
 ```
 
 To deploy a stack to the VPS, add `context: domain-proxy` to its entry in `.doco-cd.yml`. Bind-mount paths in that stack refer to files on the VPS, not in this repo, so supply config files inline with Compose `configs:` and `content:`.
+
+## Docs
+
+- [VPS setup and monitoring](docs/vps-setup.md)
