@@ -54,6 +54,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - data:/data
+      # SSH key and Docker context for deploying to the VPS (see README)
+      - /opt/secrets/vps/ssh:/root/.ssh:ro
+      - /opt/secrets/vps/docker:/root/.docker:ro
 
     # The health gate decides whether the new version is kept. Without a
     # healthcheck doco-cd falls back to running `doco-cd healthcheck` inside
