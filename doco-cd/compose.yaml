@@ -1,9 +1,29 @@
 services:
+  op-connect-api:
+    image: 1password/connect-api:latest
+    networks:
+      - op-connect
+      - op-backend
+    volumes:
+      - /opt/secrets/1password-credentials.json:/home/opuser/.op/1password-credentials.json 
+      - op_data:/home/opuser/.op/data
+
+  op-connect-sync:
+    image: 1password/connect-sync:latest
+    networks:
+      - op-backend
+    volumes:
+      - /opt/secrets/1password-credentials.json:/home/opuser/.op/1password-credentials.json 
+      - op_data:/home/opuser/.op/data
+  
   doco-cd:
     # Pin by tag + digest and let Renovate open the bump PR.
     # A moving tag like "latest" turns every restart into an unreviewed upgrade.
     image: ghcr.io/kimdre/doco-cd:0.125.1@sha256:38198abbda1b55da7a7f37a7924b2ccdcc0583bd24466b7c2103ef6cd2ffc828
     restart: unless-stopped
+
+    networks:
+      - op-connect
 
     # No container_name or host ports lets auto use scale_out for a
     # zero-downtime handover. If either is required, auto uses applier instead.
@@ -17,6 +37,9 @@ services:
         - url: https://github.com/manolipt/homelab.git
           reference: main
           interval: 300
+      SECRET_PROVIDER: 1password
+      SECRET_PROVIDER_CONNECT_HOST: http://op-connect-api:8080
+      SECRET_PROVIDER_CONNECT_TOKEN_FILE: /run/secrets/op_connect_token
 
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -31,5 +54,16 @@ services:
       start_period: 15s
       retries: 3
 
+networks:
+  op-connect:
+    name: op-connect
+    driver: bridge
+  op-backend:
+    driver: bridge
+
 volumes:
   data:
+
+secrets:
+  op_connect_token:
+    file: /opt/secrets/op_connect_token
