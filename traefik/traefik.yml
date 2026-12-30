@@ -2,6 +2,9 @@
 entryPoints:
   web:
     address: ":80"
+    proxyProtocol:
+      trustedIPs:
+        - 100.83.114.96/32 # domain-proxy (VPS)
     http:
       redirections:
         entryPoint:
@@ -10,6 +13,9 @@ entryPoints:
           permanent: true
   websecure:
     address: ":443"
+    proxyProtocol:
+      trustedIPs:
+        - 100.83.114.96/32 # domain-proxy (VPS)
   metrics:
     address: ":8082"
 

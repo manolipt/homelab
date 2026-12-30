@@ -1,0 +1,112 @@
+# VPS stack, deployed by doco-cd through the domain-proxy Docker context.
+# Config files are inline because bind mounts would refer to paths on the VPS.
+services:
+  haproxy:
+    image: haproxy:3.4.11-alpine
+    container_name: haproxy
+    restart: always
+    user: root # needed to bind 80/443 with host networking
+    network_mode: host # keeps real client addresses, IPv4 and IPv6
+    logging:
+      driver: journald # fail2ban reads these from the journal
+      options:
+        tag: haproxy
+    configs:
+      - source: haproxy_cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+
+  fail2ban:
+    image: crazymax/fail2ban:1.1.1-debian # Debian variant can read the journal
+    container_name: fail2ban
+    restart: always
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - fail2ban_data:/data
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+    configs:
+      - source: fail2ban_jails
+        target: /data/jail.d/homelab.conf
+      - source: fail2ban_haproxy_filter
+        target: /data/filter.d/haproxy-flood.conf
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13
+    container_name: uptime-kuma
+    restart: always
+    network_mode: host
+    environment:
+      UPTIME_KUMA_HOST: 100.83.114.96 # tailnet only
+      UPTIME_KUMA_PORT: "3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+
+volumes:
+  fail2ban_data:
+  uptime_kuma_data:
+
+configs:
+  haproxy_cfg:
+    content: |
+      global
+        log stdout format raw local0
+
+      defaults
+        mode tcp
+        log global
+        option logasap
+        timeout connect 5s
+        timeout client 1h
+        timeout server 1h
+
+      # TLS passes through untouched; Traefik on the homelab terminates it.
+      # PROXY protocol carries the real client address.
+      frontend http
+        bind 0.0.0.0:80
+        bind :::80 v6only
+        log-format "client=%ci frontend=%f"
+        default_backend homelab_http
+
+      frontend https
+        bind 0.0.0.0:443
+        bind :::443 v6only
+        log-format "client=%ci frontend=%f"
+        default_backend homelab_https
+
+      backend homelab_http
+        server homelab 100.78.21.44:80 send-proxy-v2 check
+
+      backend homelab_https
+        server homelab 100.78.21.44:443 send-proxy-v2 check
+
+  fail2ban_jails:
+    content: |
+      [DEFAULT]
+      ignoreip = 127.0.0.1/8 ::1 100.64.0.0/10 fd7a:115c:a1e0::/48
+      banaction = nftables
+      banaction_allports = nftables[type=allports]
+      bantime = 1h
+      findtime = 10m
+
+      [sshd]
+      enabled = true
+      backend = systemd
+      journalmatch = _SYSTEMD_UNIT=ssh.service
+
+      # More than 300 new connections a minute from one address
+      [haproxy-flood]
+      enabled = true
+      backend = systemd
+      port = 80,443
+      maxretry = 300
+      findtime = 1m
+
+  fail2ban_haproxy_filter:
+    content: |
+      [Definition]
+      failregex = client=<ADDR> frontend=
+      journalmatch = CONTAINER_TAG=haproxy
