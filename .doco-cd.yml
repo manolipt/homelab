@@ -23,3 +23,11 @@ name: domain-proxy
 context: domain-proxy
 working_dir: domain-proxy
 compose_files: [compose.yaml]
+
+---
+
+name: jellyfin
+working_dir: jellyfin
+compose_files: [compose.yaml]
+external_secrets:
+  DOMAIN: "op://Homelab/Domain/value"

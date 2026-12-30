@@ -1,0 +1,33 @@
+# Jellyfin, public at jellyfin.<DOMAIN> through the VPS
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    container_name: jellyfin
+    restart: always
+    networks:
+      - traefik
+    # First run only: the setup wizard is reachable over the tailnet at
+    # http://100.78.21.44:8096. See docs/jellyfin.md before going public.
+    # ports:
+    #   - "100.78.21.44:8096:8096"
+    volumes:
+      - /srv/storage/apps/jellyfin/config:/config
+      - /srv/storage/apps/jellyfin/fonts:/usr/local/share/fonts/custom:ro
+      - cache:/cache
+      - /srv/storage/media/library:/media:ro
+    labels:
+      traefik.enable: "true" # set to "false" before creating the admin account
+      traefik.http.routers.jellyfin.rule: Host(`media.${DOMAIN}`)
+      traefik.http.routers.jellyfin.entrypoints: websecure
+      traefik.http.routers.jellyfin.middlewares: streaming-chain@file
+      traefik.http.routers.jellyfin.tls.certresolver: letsencrypt
+      traefik.http.routers.jellyfin.tls.domains[0].main: ${DOMAIN}
+      traefik.http.routers.jellyfin.tls.domains[0].sans: "*.${DOMAIN}"
+      traefik.http.services.jellyfin.loadbalancer.server.port: "8096"
+
+networks:
+  traefik:
+    external: true # created by the traefik stack
+
+volumes:
+  cache:
