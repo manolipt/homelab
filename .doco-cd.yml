@@ -9,3 +9,9 @@ timeout: 120
 
 ---
 
+name: traefik
+working_dir: traefik
+compose_files: [compose.yaml]
+external_secrets:
+  DOMAIN: "op://Homelab/Domain/value"
+  DASHBOARD_HASH: "op://Homelab/Traefik/hash"

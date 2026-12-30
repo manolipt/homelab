@@ -1,0 +1,8 @@
+{
+    "yaml.schemas": {
+        "https://www.schemastore.org/traefik-v2.json": [
+            "traefik/traefik.yml",
+            "traefik/conf/*.yml"
+        ]
+    }
+}

@@ -1,0 +1,47 @@
+http:
+  middlewares:
+    gzip:
+      compress: {}
+    
+    redirect-to-https:
+      redirectScheme:
+        scheme: https
+
+    security-headers:
+      headers:
+        frameDeny: true
+        contentTypeNosniff: true
+        referrerPolicy: "same-origin"
+    
+    traefik-auth:
+      basicAuth:
+        users:
+          - '{{ env "DASHBOARD_HASH" }}'
+    
+    # Only allow clients connecting from the tailnet
+    tailscale-only:
+      ipAllowList:
+        sourceRange:
+          - "100.64.0.0/10" # Tailscale IPv4
+          - "fd7a:115c:a1e0::/48" # Tailscale IPv6
+
+    public-chain:
+      chain:
+        middlewares:
+          - gzip
+          - security-headers
+          - redirect-to-https
+    
+    streaming-chain:
+      chain:
+        middlewares:
+          - redirect-to-https
+          - security-headers
+
+    infra-chain:
+      chain:
+        middlewares:
+          - tailscale-only
+          - gzip
+          - security-headers
+          - traefik-auth
