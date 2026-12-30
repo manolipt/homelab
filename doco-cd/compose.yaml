@@ -63,6 +63,7 @@ networks:
 
 volumes:
   data:
+  op_data:
 
 secrets:
   op_connect_token:
