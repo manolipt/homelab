@@ -15,3 +15,4 @@ compose_files: [compose.yaml]
 external_secrets:
   DOMAIN: "op://Homelab/Domain/value"
   DASHBOARD_HASH: "op://Homelab/Traefik/hash"
+  CF_DNS_API_TOKEN: "op://Homelab/Cloudflare API - manoli-nas/credential"

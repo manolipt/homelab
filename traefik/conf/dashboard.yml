@@ -1,9 +1,15 @@
 http:
   routers:
     traefik-dashboard:
-      rule: Host(`traefik.internal`)
+      rule: 'Host(`traefik.{{ env "DOMAIN" }}`)'
       entryPoints:
-        - web
+        - websecure
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: '{{ env "DOMAIN" }}'
+            sans:
+              - '*.{{ env "DOMAIN" }}'
       service: api@internal
       middlewares:
         - infra-chain

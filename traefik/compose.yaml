@@ -12,14 +12,19 @@ services:
     environment:
       DOMAIN: ${DOMAIN}
       DASHBOARD_HASH: ${DASHBOARD_HASH}
+      CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
     extra_hosts:
       - host.docker.internal:host-gateway
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./traefik.yml:/etc/traefik/traefik.yml:ro
       - ./conf:/etc/traefik/conf:ro # Extra directory for dynamic configurations
+      - letsencrypt:/letsencrypt # Keeps certificates across redeploys
 
 networks:
   traefik:
     name: traefik
     driver: bridge
+
+volumes:
+  letsencrypt:
