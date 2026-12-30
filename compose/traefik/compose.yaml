@@ -6,6 +6,7 @@ services:
     restart: always
     networks:
       - traefik
+      - doco-cd-webhook
     ports:
       - "80:80"
       - "443:443"
@@ -25,6 +26,8 @@ networks:
   traefik:
     name: traefik
     driver: bridge
+  doco-cd-webhook:
+    external: true # created by the doco-cd stack
 
 volumes:
   letsencrypt:

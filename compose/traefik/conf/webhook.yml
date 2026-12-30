@@ -1,0 +1,20 @@
+# Public route for Git push webhooks. Only the webhook path is exposed, not
+# doco-cd's API or health endpoints. doco-cd verifies each request's signature.
+http:
+  routers:
+    doco-cd-webhook:
+      rule: 'Host(`doco-cd.{{ env "DOMAIN" }}`) && Path(`/v1/webhook`)'
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: '{{ env "DOMAIN" }}'
+            sans:
+              - '*.{{ env "DOMAIN" }}'
+      service: doco-cd
+  services:
+    doco-cd:
+      loadBalancer:
+        servers:
+          - url: "http://doco-cd:80"
