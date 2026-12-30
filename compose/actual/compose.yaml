@@ -1,0 +1,62 @@
+# Actual Budget (tailnet only) and its MCP server (public). See docs/actual.md.
+services:
+  actual:
+    image: actualbudget/actual-server:26.12.0
+    container_name: actual
+    restart: always
+    networks:
+      - default
+      - traefik
+    volumes:
+      - /srv/storage/apps/actual/data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "node scripts/health-check.js"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.actual.rule: Host(`budget.${DOMAIN}`)
+      traefik.http.routers.actual.entrypoints: websecure
+      traefik.http.routers.actual.middlewares: tailscale-only@file,security-headers@file,gzip@file
+      traefik.http.routers.actual.tls.certresolver: letsencrypt
+      traefik.http.routers.actual.tls.domains[0].main: ${DOMAIN}
+      traefik.http.routers.actual.tls.domains[0].sans: "*.${DOMAIN}"
+      traefik.http.services.actual.loadbalancer.server.port: "5006"
+
+  actual-mcp:
+    # Third-party server that holds the budget password, so keep it pinned.
+    image: agigante80/actual-mcp-server:0.47.2 # has a built-in healthcheck
+    container_name: actual-mcp
+    restart: always
+    depends_on:
+      actual:
+        condition: service_healthy
+    networks:
+      - default
+      - traefik
+    environment:
+      ACTUAL_SERVER_URL: http://actual:5006
+      ACTUAL_PASSWORD: ${ACTUAL_PASSWORD}
+      ACTUAL_BUDGET_SYNC_ID: ${ACTUAL_BUDGET_SYNC_ID}
+      MCP_SSE_AUTHORIZATION: ${MCP_TOKEN} # clients send this as a bearer token
+      MCP_READ_ONLY: "true"
+    volumes:
+      - mcp_data:/app/data # local cache of the budget
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.actual-mcp.rule: Host(`budget-mcp.${DOMAIN}`) && Path(`/http`)
+      traefik.http.routers.actual-mcp.entrypoints: websecure
+      traefik.http.routers.actual-mcp.middlewares: mcp-ratelimit@file,security-headers@file
+      traefik.http.routers.actual-mcp.tls.certresolver: letsencrypt
+      traefik.http.routers.actual-mcp.tls.domains[0].main: ${DOMAIN}
+      traefik.http.routers.actual-mcp.tls.domains[0].sans: "*.${DOMAIN}"
+      traefik.http.services.actual-mcp.loadbalancer.server.port: "3600"
+
+networks:
+  traefik:
+    external: true # created by the traefik stack
+
+volumes:
+  mcp_data:

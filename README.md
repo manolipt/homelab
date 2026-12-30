@@ -113,3 +113,4 @@ To deploy a stack to the VPS, add `context: domain-proxy` to its entry in `.doco
 - [Jellyfin](docs/jellyfin.md)
 - [Private DNS](docs/dns.md)
 - [Deploy webhooks](docs/webhooks.md)
+- [Actual Budget](docs/actual.md)

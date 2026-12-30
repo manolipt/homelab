@@ -25,6 +25,12 @@ http:
           - "100.64.0.0/10" # Tailscale IPv4
           - "fd7a:115c:a1e0::/48" # Tailscale IPv6
 
+    # Per client address; slows down token guessing on the public MCP endpoint
+    mcp-ratelimit:
+      rateLimit:
+        average: 10
+        burst: 40
+
     public-chain:
       chain:
         middlewares:

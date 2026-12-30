@@ -39,3 +39,14 @@ working_dir: compose/coredns
 compose_files: [compose.yaml]
 external_secrets:
   DOMAIN: "op://Homelab/Domain/value"
+
+---
+
+name: actual
+working_dir: compose/actual
+compose_files: [compose.yaml]
+external_secrets:
+  DOMAIN: "op://Homelab/Domain/value"
+  ACTUAL_PASSWORD: "op://Homelab/Actual Budget/password"
+  ACTUAL_BUDGET_SYNC_ID: "op://Homelab/Actual Budget/sync-id"
+  MCP_TOKEN: "op://Homelab/Actual Budget/mcp-token"
