@@ -41,7 +41,7 @@ services:
       ACTUAL_PASSWORD: ${ACTUAL_PASSWORD}
       ACTUAL_BUDGET_SYNC_ID: ${ACTUAL_BUDGET_SYNC_ID}
       MCP_SSE_AUTHORIZATION: ${MCP_TOKEN} # clients send this as a bearer token
-      MCP_READ_ONLY: "true"
+      MCP_READ_ONLY: "false"
     volumes:
       - mcp_data:/app/data # local cache of the budget
     labels:
