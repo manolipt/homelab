@@ -31,6 +31,7 @@ services:
 
     networks:
       - op-connect
+      - webhook # Traefik reaches the webhook endpoint over this
 
     # No container_name or host ports lets auto use scale_out for a
     # zero-downtime handover. If either is required, auto uses applier instead.
@@ -44,12 +45,14 @@ services:
         - url: https://github.com/manolipt/homelab.git
           reference: main
           interval: 300
+      WEBHOOK_SECRET_FILE: /run/secrets/webhook_secret
       SECRET_PROVIDER: 1password
       SECRET_PROVIDER_CONNECT_HOST: http://op-connect-api:8080
       SECRET_PROVIDER_CONNECT_TOKEN_FILE: /run/secrets/op_connect_token
 
     secrets:
       - op_connect_token
+      - webhook_secret
 
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -73,6 +76,9 @@ networks:
     driver: bridge
   op-backend:
     driver: bridge
+  webhook:
+    name: doco-cd-webhook
+    driver: bridge
 
 volumes:
   data:
@@ -81,3 +87,5 @@ volumes:
 secrets:
   op_connect_token:
     file: /opt/secrets/op_connect_token
+  webhook_secret:
+    file: /opt/secrets/webhook_secret

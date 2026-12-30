@@ -9,6 +9,7 @@ To start the system up, the following contents are required in the `/opt/secrets
 ```text
 /opt/secrets/
 |- 1password-credentials.json  # Generates when creating a 1Password Connect server. Set owner to 999:999
+|- webhook_secret              # See docs/webhooks.md. Set owner to root:root
 |- op_connect_token            # Generates when creating a 1Password Connect server. Set owner to root:root
 ```
 
@@ -111,3 +112,4 @@ To deploy a stack to the VPS, add `context: domain-proxy` to its entry in `.doco
 - [VPS setup and monitoring](docs/vps-setup.md)
 - [Jellyfin](docs/jellyfin.md)
 - [Private DNS](docs/dns.md)
+- [Deploy webhooks](docs/webhooks.md)
