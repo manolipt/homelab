@@ -56,10 +56,10 @@ services:
     # healthcheck doco-cd falls back to running `doco-cd healthcheck` inside
     # the new container, which is slower and less precise.
     healthcheck: # runs the image's built-in /healthcheck command
-      interval: 10s
-      timeout: 5s
+      interval: 15s
+      timeout: 10s
       start_period: 15s
-      retries: 3
+      retries: 5
 
 networks:
   op-connect:
