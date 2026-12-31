@@ -23,7 +23,7 @@ services:
     container_name: doco-cd
     # Pin by tag + digest and let Renovate open the bump PR.
     # A moving tag like "latest" turns every restart into an unreviewed upgrade.
-    image: ghcr.io/kimdre/doco-cd:0.125.1@sha256:38198abbda1b55da7a7f37a7924b2ccdcc0583bd24466b7c2103ef6cd2ffc828
+    image: ghcr.io/kimdre/doco-cd:0.146.0@sha256:f1e08e724653f290d4dc5fd08bcf9dd93bd538993eb1917d86e9331be4b73ad6
     restart: unless-stopped
     depends_on:
       - op-connect-api
