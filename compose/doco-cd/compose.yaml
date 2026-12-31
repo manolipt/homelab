@@ -41,6 +41,9 @@ services:
       TZ: America/Los_Angeles
       SELF_UPDATE_ENABLED: "true"
       SELF_UPDATE_STRATEGY: auto
+      # Stacks with `build:` need somewhere writable for buildx state;
+      # its default is inside /root/.docker, which is mounted read-only.
+      BUILDX_CONFIG: /data/buildx
       POLL_CONFIG: |
         - url: https://github.com/manolipt/homelab.git
           reference: main
