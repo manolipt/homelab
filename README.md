@@ -35,11 +35,7 @@ ssh -t homelab 'cd /opt/secrets &&
   sudo chmod 700 .'
 ```
 
-### 2. Bootstrap doco-cd
-
-Follow [the official doco-cd bootstrap docs](https://doco.cd/latest/Getting-Started/) for self-updating instances.
-
-### 3. Give doco-cd access to the VPS
+### 2. Give doco-cd access to the VPS
 
 doco-cd deploys to the VPS over SSH through a Docker context named `domain-proxy`. It uses its own passphrase-free key, which lives only on the homelab server. Both machines must be on the tailnet, and Docker must already be installed on the VPS.
 
@@ -99,7 +95,12 @@ Mount the key and context into the `doco-cd` service in `compose/doco-cd/compose
       - /opt/secrets/vps/docker:/root/.docker:ro
 ```
 
-Once doco-cd has redeployed, check the connection from inside the container:
+
+### 3. Bootstrap doco-cd
+
+Follow [the official doco-cd bootstrap docs](https://doco.cd/latest/Getting-Started/) for self-updating instances.
+
+Once doco-cd has reployed, check the connection to `domain-proxy` from inside the container:
 
 ```sh
 docker exec doco-cd ssh -T deploy@domain-proxy docker system dial-stdio </dev/null && echo ok
