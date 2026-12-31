@@ -94,7 +94,7 @@ services:
       BETTER_AUTH_SECRET: ${AUTH_SECRET:?}
       SPARKY_FITNESS_FRONTEND_URL: https://fitness.${DOMAIN}
       SPARKY_FITNESS_ADMIN_EMAIL: ${ADMIN_EMAIL:?}
-      SPARKY_FITNESS_DISABLE_SIGNUP: "false" # set to "true" after signing up
+      SPARKY_FITNESS_DISABLE_SIGNUP: "true" # set to "true" after signing up
       # Needed to reach Mealie at http://mealie:9000
       ALLOW_PRIVATE_NETWORK_FOOD_PROVIDERS: "true"
       TZ: America/Los_Angeles
