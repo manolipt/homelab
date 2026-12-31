@@ -1,0 +1,48 @@
+# Shared PostgreSQL. Each app gets its own role and database. See docs/postgres.md.
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: postgres
+    restart: always
+    networks:
+      - postgres
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - /srv/storage/apps/postgres:/var/lib/postgresql
+    healthcheck:
+      # Over TCP, so the temporary server used during first-time setup doesn't count
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  # Creates missing roles and databases, then exits. doco-cd runs it on each
+  # deployment of this stack and fails the deployment if it fails.
+  postgres-provision:
+    image: postgres:18.7-alpine
+    container_name: postgres-provision
+    restart: on-failure:3
+    labels:
+      cd.doco.deployment.one_shot: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - postgres
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      MEALIE_DB_PASSWORD: ${MEALIE_DB_PASSWORD:?}
+      SPARKYFITNESS_DB_PASSWORD: ${SPARKYFITNESS_DB_PASSWORD:?}
+      SPARKYFITNESS_APP_DB_PASSWORD: ${SPARKYFITNESS_APP_DB_PASSWORD:?}
+    volumes:
+      - ./provision.sh:/provision.sh:ro
+    command: ["sh", "/provision.sh"]
+
+networks:
+  postgres:
+    name: postgres
+    internal: true # database traffic only; apps reach the internet elsewhere

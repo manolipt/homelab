@@ -29,6 +29,7 @@ compose_files: [compose.yaml]
 name: jellyfin
 working_dir: compose/jellyfin
 compose_files: [compose.yaml]
+depends_on: [traefik]
 external_secrets:
   DOMAIN: "op://Homelab/Domain/value"
 
@@ -45,8 +46,37 @@ external_secrets:
 name: actual
 working_dir: compose/actual
 compose_files: [compose.yaml]
+depends_on: [traefik]
 external_secrets:
   DOMAIN: "op://Homelab/Domain/value"
   ACTUAL_PASSWORD: "op://Homelab/Actual Budget/password"
   ACTUAL_BUDGET_SYNC_ID: "op://Homelab/Actual Budget/sync-id"
   MCP_TOKEN: "op://Homelab/Actual Budget/mcp-token"
+
+---
+
+name: postgres
+working_dir: compose/postgres
+compose_files: [compose.yaml]
+external_secrets:
+  POSTGRES_PASSWORD: "op://Homelab/Postgres/password"
+  MEALIE_DB_PASSWORD: "op://Homelab/Mealie/db-password"
+  SPARKYFITNESS_DB_PASSWORD: "op://Homelab/SparkyFitness/db-password"
+  SPARKYFITNESS_APP_DB_PASSWORD: "op://Homelab/SparkyFitness/app-db-password"
+
+---
+
+name: nutrition
+working_dir: compose/nutrition
+compose_files: [compose.yaml]
+depends_on: [traefik, postgres]
+external_secrets:
+  DOMAIN: "op://Homelab/Domain/value"
+  MEALIE_DB_PASSWORD: "op://Homelab/Mealie/db-password"
+  MEALIE_API_KEY: "op://Homelab/Mealie/api-key"
+  MCP_TOKEN: "op://Homelab/Mealie/mcp-token"
+  SPARKYFITNESS_DB_PASSWORD: "op://Homelab/SparkyFitness/db-password"
+  SPARKYFITNESS_APP_DB_PASSWORD: "op://Homelab/SparkyFitness/app-db-password"
+  ENCRYPTION_KEY: "op://Homelab/SparkyFitness/encryption-key"
+  AUTH_SECRET: "op://Homelab/SparkyFitness/auth-secret"
+  ADMIN_EMAIL: "op://Homelab/SparkyFitness/admin-email"

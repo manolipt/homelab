@@ -114,3 +114,5 @@ To deploy a stack to the VPS, add `context: domain-proxy` to its entry in `.doco
 - [Private DNS](docs/dns.md)
 - [Deploy webhooks](docs/webhooks.md)
 - [Actual Budget](docs/actual.md)
+- [Nutrition: Mealie and SparkyFitness](docs/nutrition.md)
+- [Shared PostgreSQL](docs/postgres.md)

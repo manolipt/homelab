@@ -1,0 +1,146 @@
+# Meal planning (Mealie) and food diary (SparkyFitness), each with a public MCP
+# endpoint; the web UIs are tailnet only. SparkyFitness reads food data from
+# Mealie over the stack's default network. See docs/nutrition.md.
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.33.0 # has a built-in healthcheck
+    container_name: mealie
+    restart: always
+    networks:
+      - default
+      - traefik
+      - postgres
+    environment:
+      BASE_URL: https://meals.${DOMAIN}
+      ALLOW_SIGNUP: "false"
+      TZ: America/Los_Angeles
+      DB_ENGINE: postgres
+      POSTGRES_SERVER: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: mealie
+      POSTGRES_USER: mealie
+      POSTGRES_PASSWORD: ${MEALIE_DB_PASSWORD:?}
+    volumes:
+      # Images and other files; the database is in the postgres stack
+      - /srv/storage/apps/mealie/data:/app/data
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.mealie.rule: Host(`meals.${DOMAIN}`)
+      traefik.http.routers.mealie.entrypoints: websecure
+      traefik.http.routers.mealie.middlewares: tailscale-only@file,security-headers@file,gzip@file
+      traefik.http.routers.mealie.tls.certresolver: letsencrypt
+      traefik.http.routers.mealie.tls.domains[0].main: ${DOMAIN}
+      traefik.http.routers.mealie.tls.domains[0].sans: "*.${DOMAIN}"
+      traefik.http.services.mealie.loadbalancer.server.port: "9000"
+
+  mealie-mcp:
+    # Third-party server that holds a Mealie API token, so it is built from a
+    # reviewed commit. It publishes no images or releases.
+    build: https://github.com/rldiao/mealie-mcp-server.git#35b629f473268ad02044d12e54962c33808b4e6e
+    image: mealie-mcp-server:35b629f
+    container_name: mealie-mcp
+    restart: always
+    depends_on:
+      mealie:
+        condition: service_healthy
+    networks:
+      - default
+      - traefik
+    environment:
+      MEALIE_BASE_URL: http://mealie:9000
+      MEALIE_API_KEY: ${MEALIE_API_KEY:?}
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8765"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1', 8765), 2)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    labels:
+      traefik.enable: "true"
+      # The server has no authentication of its own: the router only matches
+      # requests carrying the token, and everything else gets a 404.
+      traefik.http.routers.mealie-mcp.rule: >-
+        Host(`meals-mcp.${DOMAIN}`) && Path(`/mcp`)
+        && Header(`Authorization`, `Bearer ${MCP_TOKEN:?}`)
+      traefik.http.routers.mealie-mcp.entrypoints: websecure
+      traefik.http.routers.mealie-mcp.middlewares: mcp-ratelimit@file,security-headers@file
+      traefik.http.routers.mealie-mcp.tls.certresolver: letsencrypt
+      traefik.http.routers.mealie-mcp.tls.domains[0].main: ${DOMAIN}
+      traefik.http.routers.mealie-mcp.tls.domains[0].sans: "*.${DOMAIN}"
+      traefik.http.services.mealie-mcp.loadbalancer.server.port: "8765"
+
+  sparkyfitness-server:
+    image: codewithcj/sparkyfitness_server:v1.14.1 # has a built-in healthcheck
+    container_name: sparkyfitness-server
+    restart: always
+    stop_grace_period: 20s
+    networks:
+      - default
+      - traefik
+      - postgres
+    environment:
+      SPARKY_FITNESS_DB_HOST: postgres
+      SPARKY_FITNESS_DB_NAME: sparkyfitness
+      SPARKY_FITNESS_DB_USER: sparkyfitness
+      SPARKY_FITNESS_DB_PASSWORD: ${SPARKYFITNESS_DB_PASSWORD:?}
+      SPARKY_FITNESS_APP_DB_USER: sparkyfitness_app
+      SPARKY_FITNESS_APP_DB_PASSWORD: ${SPARKYFITNESS_APP_DB_PASSWORD:?}
+      SPARKY_FITNESS_API_ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
+      BETTER_AUTH_SECRET: ${AUTH_SECRET:?}
+      SPARKY_FITNESS_FRONTEND_URL: https://fitness.${DOMAIN}
+      SPARKY_FITNESS_ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      SPARKY_FITNESS_DISABLE_SIGNUP: "false" # set to "true" after signing up
+      # Needed to reach Mealie at http://mealie:9000
+      ALLOW_PRIVATE_NETWORK_FOOD_PROVIDERS: "true"
+      TZ: America/Los_Angeles
+      PUID: "1000"
+      GUID: "1000"
+    volumes:
+      - /srv/storage/apps/sparkyfitness/backup:/app/SparkyFitnessServer/backup
+      - /srv/storage/apps/sparkyfitness/uploads:/app/SparkyFitnessServer/uploads
+    labels:
+      # Only /mcp is routed here; the server checks the API key itself
+      traefik.enable: "true"
+      traefik.http.routers.sparkyfitness-mcp.rule: Host(`fitness-mcp.${DOMAIN}`) && Path(`/mcp`)
+      traefik.http.routers.sparkyfitness-mcp.entrypoints: websecure
+      traefik.http.routers.sparkyfitness-mcp.middlewares: mcp-ratelimit@file,security-headers@file
+      traefik.http.routers.sparkyfitness-mcp.tls.certresolver: letsencrypt
+      traefik.http.routers.sparkyfitness-mcp.tls.domains[0].main: ${DOMAIN}
+      traefik.http.routers.sparkyfitness-mcp.tls.domains[0].sans: "*.${DOMAIN}"
+      traefik.http.services.sparkyfitness-mcp.loadbalancer.server.port: "3010"
+
+  sparkyfitness:
+    image: codewithcj/sparkyfitness:v1.14.1
+    container_name: sparkyfitness
+    restart: always
+    depends_on:
+      - sparkyfitness-server
+    networks:
+      - default
+      - traefik
+    environment:
+      SPARKY_FITNESS_FRONTEND_URL: https://fitness.${DOMAIN}
+      SPARKY_FITNESS_SERVER_HOST: sparkyfitness-server
+      SPARKY_FITNESS_SERVER_PORT: "3010"
+      PUID: "1000"
+      GUID: "1000"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.sparkyfitness.rule: Host(`fitness.${DOMAIN}`)
+      traefik.http.routers.sparkyfitness.entrypoints: websecure
+      traefik.http.routers.sparkyfitness.middlewares: tailscale-only@file,security-headers@file
+      traefik.http.routers.sparkyfitness.tls.certresolver: letsencrypt
+      traefik.http.routers.sparkyfitness.tls.domains[0].main: ${DOMAIN}
+      traefik.http.routers.sparkyfitness.tls.domains[0].sans: "*.${DOMAIN}"
+      traefik.http.services.sparkyfitness.loadbalancer.server.port: "80"
+
+networks:
+  traefik:
+    external: true # created by the traefik stack
+  postgres:
+    external: true # created by the postgres stack
